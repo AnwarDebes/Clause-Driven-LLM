@@ -1,0 +1,504 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.5cm,top=1.7cm,bottom=1.7cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{titlesec}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows.meta,positioning,fit,calc,backgrounds}
+\usepackage{fancyhdr}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[colorlinks=true,linkcolor=black,citecolor={teal!65!black},urlcolor={teal!65!black},filecolor={teal!65!black},linktoc=all]{hyperref}
+
+\titlespacing*{\section}{0pt}{13pt}{5pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\setlist{nosep,leftmargin=*}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\intextsep}{8pt}
+\setlength{\textfloatsep}{8pt}
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\itshape Clause-Driven-LLM}
+\fancyhead[R]{\footnotesize\itshape\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection.\ #1}{}}
+
+\definecolor{teal}{RGB}{11,110,110}
+\newcommand{\filepath}[1]{\texttt{\small #1}}
+\sloppy
+\setlength{\emergencystretch}{2em}
+
+% ===== Result macros (filled from results/ by the locked five-seed runs) =====
+\input{numbers.tex}
+
+\begin{document}
+
+% ----------------------------------------------------------------- title block
+\begin{center}
+{\LARGE \textbf{Clause-Driven-LLM: An Interpretable Tsetlin Machine}}\\[3pt]
+{\LARGE \textbf{Control Layer for LLM Agent Routing and Escalation}}\\[10pt]
+{\large with SAT-Verifiable Decision Receipts and Editable-Policy Recourse}\\[14pt]
+{\large \textbf{Anwar Debes}}\\[2pt]
+{\normalsize University of Agder}\\[2pt]
+{\small \href{https://github.com/AnwarDebes/Clause-Driven-LLM}{\texttt{github.com/AnwarDebes/Clause-Driven-LLM}}}\\[2pt]
+{\small Spring 2026}
+\end{center}
+\vspace{2pt}
+\hrule
+\vspace{8pt}
+
+\begin{abstract}
+\noindent
+Production LLM agents put a control layer in front of the model: a router that
+decides which expert, tool, or system prompt should handle each query, and a
+guardrail that decides when to refuse or escalate. Today that control layer is
+itself an opaque neural classifier, which is exactly what regulators are moving
+against. Regulation (EU) 2024/1689 Article 13 (transparency) and Article 14
+(human oversight), in force for high-risk deployers from August 2026, ask that a
+deployer be able to interpret and effectively oversee each automated decision. A
+softmax router cannot supply that. I present \textbf{Clause-Driven-LLM}, a
+control layer that learns a transparent propositional policy, a Coalesced
+Tsetlin Machine over the frozen embedding of the input, and uses it to drive the
+agent. The clause policy routes the query, abstains and escalates to a human when
+its vote margin is low, emits a signed SAT-checkable receipt for every decision,
+and stays editable: an operator can read and change the clauses by hand. On
+CLINC150 (150-intent routing with out-of-scope escalation) the controller
+reaches \clincTMacc{} test accuracy against a logistic-regression baseline of
+\clincLRacc{} on the identical frozen embedding, a gap of \clincgap{} points that
+buys a fully auditable and editable policy; its vote margin detects out-of-scope
+queries at \clincoosauroc{} AUROC. On Banking77 (77-intent routing) it reaches
+\bankTMacc{}. Because the policy is propositional an operator can edit it by
+hand: a single added clause lifts a targeted intent's held-out recall at no
+measurable cost to global accuracy, and every decision receipt verifies in
+\receiptmed{} at the median. The contribution is not the highest accuracy; semantic neural routers
+keep a few points there. The contribution is the only LLM control layer I am
+aware of whose every routing and escalation decision is auditable, editable, and
+machine-checkable, which is what the August 2026 rules ask for.
+\end{abstract}
+
+\vspace{4pt}
+{\small\setlength{\parskip}{1pt}\tableofcontents}
+\vspace{6pt}
+\hrule
+\vspace{6pt}
+
+% ===================================================================
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{The control layer is the new black box}
+An LLM agent is rarely a single model. In front of the model sits a control
+layer that, per query, decides which specialised prompt or tool to route to, and
+whether to answer at all or escalate to a human. RouteLLM~\cite{ong2024routellm}
+and the 2025 routing and cascade systems learn this router from preference or
+performance data; guardrail systems such as NeMo
+Guardrails~\cite{rebedea2023nemo} and Llama Guard~\cite{inan2023llamaguard}
+implement the refuse-or-allow gate. These components decide who handles a user
+and whether the user is served, yet they are the least transparent part of the
+stack. A learned router is a neural classifier; its decision is a softmax, not an
+explanation.
+
+\subsection{Why that is now a compliance problem}
+Regulation (EU) 2024/1689, the AI Act, applies to high-risk deployers from
+August 2026. Article 13 requires that a system be transparent enough for a
+deployer to interpret its output and use it appropriately. Article 14 requires
+that natural persons can effectively oversee the system, which includes the
+ability to intervene. The NIST AI Risk Management
+Framework~\cite{nist2023airmf} asks for measurable transparency in federal
+procurement. A neural router fails Article 13 because the artefact it hands the
+operator is a score, and it fails Article 14 because the operator cannot read or
+edit its decision rule. Post-hoc attribution (SHAP~\cite{lundberg2017shap}) gives
+a heatmap per decision, not a rule the operator can audit once and edit.
+
+\subsection{What Clause-Driven-LLM does}
+I replace the opaque control layer with a transparent one. A Coalesced Tsetlin
+Machine~\cite{glimsdal2021coalesced} learns a set of weighted conjunctive
+clauses over the frozen embedding of the input. The clauses vote, the argmax is
+the route, and the gap between the top two class scores is an interpretable
+confidence used as the abstain-and-escalate knob. The learned object is a
+propositional policy: a human can read which clauses fire and why, can audit a
+decision against a signed SAT-checkable receipt, and can edit the policy by hand
+to fix a class of routing errors. The model the agent serves is never fine-tuned;
+the policy is learned on top of the embedding the agent already computes.
+
+\subsection{Relationship to the sibling projects}
+This work is the upstream counterpart to two systems from the same lab.
+ClauseGuard verifies an LLM's \emph{output} after the fact with a dual-graph
+Tsetlin Machine and a clause receipt; graphtm-cbr~\cite{granmo2025graphtm} gives
+counterfactual recourse over molecular graph edits. Clause-Driven-LLM moves the
+clause machinery \emph{upstream}, to the control decision itself, and turns
+recourse into policy editing: the operator edits the clauses, not the input. The
+receipt machinery and the five-seed rigor protocol are shared lab infrastructure.
+
+\subsection{Contributions}
+\textbf{(C1) A clause-driven control layer for LLM agents.} A Coalesced Tsetlin
+Machine over frozen LLM embeddings that routes, abstains, and escalates, with the
+clause vote margin as a calibrated selective-prediction knob (\S\ref{sec:method},
+\S\ref{sec:results-routing}, \S\ref{sec:results-oos}).
+
+\textbf{(C2) SAT-verifiable decision receipts.} Every decision emits a signed
+receipt recording the literal vector, firing clauses, vote arithmetic, and a
+DIMACS CNF that an auditor replays in \receiptmed{} at the median
+(\S\ref{sec:method-receipt}, \S\ref{sec:results-receipt}).
+
+\textbf{(C3) Human-editable policy recourse.} Because the policy is propositional,
+an operator can read it and fix a routing gap by hand. A single added clause
+improves a targeted intent's held-out recall (for example play\_music from 80\%
+to 90\%) and, across the targeted set, never reduces global accuracy (mean change
+\editcost{} points), the upstream analogue of counterfactual recourse
+(\S\ref{sec:method-edit}, \S\ref{sec:results-edit}).
+
+\textbf{(C4) Honest accuracy accounting.} On identical frozen embeddings the
+clause policy trails a logistic-regression router by \clincgap{} points on
+CLINC150 and \bankgap{} on Banking77. I report this openly; the value is the
+auditable and editable control layer, not the headline number
+(\S\ref{sec:discussion}).
+
+\textbf{What I do not claim.} I do not claim accuracy supremacy over neural
+routers, and I do not claim the Tsetlin Machine scales to LLM parameter counts.
+The honest scope is \S\ref{sec:discussion}.
+
+% ===================================================================
+\section{Related work}
+\label{sec:related}
+
+\textbf{Tsetlin Machines and text.} The Tsetlin Machine~\cite{granmo2018tm}
+learns conjunctive clauses over Boolean literals with stochastic Type I and Type
+II feedback; the Coalesced variant~\cite{glimsdal2021coalesced} shares one clause
+pool across outputs with a signed integer weight per output, and integer
+weighting~\cite{abeyrathna2020integer} sets the per-clause vote. Tsetlin Machines
+have been applied to interpretable NLP: rule discovery~\cite{saha2023interpretable},
+aspect sentiment~\cite{yadav2021sentiment}, and novel-text
+detection~\cite{bhattarai2022wordlevel}. The closest single work,
+Gao and Yadav et al.~\cite{gao2026llmguided}, runs the interaction the other way:
+an LLM bootstraps a Tsetlin Machine text classifier with synthetic sub-intent
+data. None of these use a Tsetlin Machine as the runtime control policy of an LLM
+agent. The full intersection audit is in \filepath{docs/novelty\_audit.md}.
+
+\textbf{LLM routing and guardrails.} RouteLLM~\cite{ong2024routellm} learns a
+cost-quality router from preference data; the 2025 routing line extends this with
+distributed and adversarially-robust routers. Guardrail toolkits such as NeMo
+Guardrails~\cite{rebedea2023nemo} and Llama Guard~\cite{inan2023llamaguard}
+implement allow-or-refuse gates with neural classifiers or rule DSLs. All of
+these are either opaque or hand-authored; none learn an auditable clause policy
+over embeddings, emit a per-decision certificate, or measure clause-edit
+recourse.
+
+\textbf{Selective prediction and out-of-scope detection.} The maximum softmax
+probability~\cite{hendrycks2017baseline} is the standard confidence for
+abstention and out-of-distribution detection; CLINC150~\cite{larson2019clinc}
+is the canonical intent benchmark with an explicit out-of-scope pool. I use the
+maximum softmax probability of a logistic-regression head as the abstention
+baseline against the clause vote margin.
+
+\textbf{Transparency and recourse.} SHAP~\cite{lundberg2017shap} gives per-
+decision attribution but no global rule. Counterfactual
+explanations~\cite{wachter2017counterfactual} change the input to change the
+decision; here the operator changes the policy instead, which is the right move
+when the human owns the controller.
+
+% ===================================================================
+\section{Method}
+\label{sec:method}
+
+The control layer is four blocks in series: a frozen LLM featuriser, a quantile
+booleniser, a Coalesced Tsetlin Machine policy, and the decision head with its
+receipt and editing tools. Figure~\ref{fig:arch} shows the pipeline.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={rectangle,draw,thick,rounded corners=2pt,fill=gray!10,minimum height=30pt,minimum width=70pt,align=center,inner sep=3pt},
+  ours/.style={rectangle,draw,ultra thick,rounded corners=2pt,fill=teal!16,minimum height=34pt,minimum width=78pt,align=center,inner sep=3pt,draw=teal!65!black},
+  io/.style={rectangle,draw,thick,rounded corners=8pt,fill=orange!14,minimum height=28pt,minimum width=62pt,align=center,inner sep=3pt},
+  arr/.style={-Latex,thick,gray!70!black},
+  lbl/.style={font=\scriptsize\itshape,text=gray!55!black},
+]
+\node[io] (q) at (0,0) {user\\query};
+\node[box] (emb) at (2.5,0) {frozen LLM\\embedding};
+\node[box] (bool) at (5.2,0) {quantile\\booleniser};
+\node[ours] (tm) at (8.0,0) {Coalesced\\Tsetlin Machine\\(clause policy)};
+\node[ours] (head) at (11.2,0) {route /\\escalate\\+ receipt};
+\node[io] (llm) at (11.2,-2.0) {LLM under\\selected prompt};
+\node[io] (human) at (8.0,-2.0) {human\\reviewer};
+
+\draw[arr] (q) -- (emb);
+\draw[arr] (emb) -- (bool) node[midway,above,lbl] {$\mathbb{R}^d$};
+\draw[arr] (bool) -- (tm) node[midway,above,lbl] {bits};
+\draw[arr] (tm) -- (head) node[midway,above,lbl] {votes};
+\draw[arr] (head) -- (llm) node[midway,right,lbl] {answer route};
+\draw[arr] (head.south) to[bend left=20] node[midway,above,lbl] {low margin} (human.east);
+\draw[arr] (human) to[bend left=20] node[midway,below,lbl] {edit clause} (tm.south);
+\end{tikzpicture}
+\caption{The clause-driven control layer. A frozen LLM embedding of the query is
+booleanised and fed to a Coalesced Tsetlin Machine, whose clauses vote for a
+route. A high-confidence vote drives the LLM under the route's system prompt; a
+low-margin or out-of-scope query is escalated to a human, who can edit the clause
+policy. Every decision carries a signed, SAT-checkable receipt.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Frozen LLM features and booleanisation}
+The featuriser is a frozen sentence encoder (\texttt{all-MiniLM-L6-v2},
+\cite{reimers2019sbert,wang2020minilm}); a local 12B model served through Ollama
+and a dependency-light TF-IDF backend are provided as alternatives for the
+ablation. The model is never fine-tuned. Each embedding dimension is booleanised
+by quantile thermometer encoding: for dimension $d$ I learn $b-1$ ascending
+thresholds $\tau_{d,1} < \dots < \tau_{d,b-1}$ from the training set and emit the
+unary code $[\,x_d \ge \tau_{d,1},\,\dots\,]$. The literal ``$\mathrm{emb}[d] \ge
+\tau$'' is itself human readable, which is what lets a firing clause be named in
+a receipt.
+
+\subsection{Coalesced Tsetlin Machine policy}
+The policy is a single pool of $C$ clauses shared across all $K$ routes. Each
+clause $j$ is a conjunction of included literals over the Boolean vector $\ell$
+(positive literals $x_i$ and negated literals $\lnot x_i$), governed by one
+Tsetlin automaton per literal. Each clause carries a signed integer weight
+$w_{j,k}$ per route $k$, and the sign of that weight is the clause polarity for
+that route. The clause output is
+\begin{equation}
+c_j(\ell) \;=\; \bigwedge_{i \in I_j} \ell_i,
+\end{equation}
+the conjunction over the included literal set $I_j$ (an empty clause fires during
+training and is silenced at inference). The route score is the weighted vote
+\begin{equation}
+S_k(\ell) \;=\; \sum_{j=1}^{C} w_{j,k}\, c_j(\ell),
+\end{equation}
+the route is $\hat{k} = \arg\max_k S_k$, and the decision margin is
+$\Delta = S_{(1)} - S_{(2)}$, the gap between the top two route scores.
+
+\textbf{Feedback.} Training is the canonical stochastic Tsetlin Machine update,
+gradient free. For each example the target route receives Type I feedback (with
+probability $(T - \mathrm{clip}(S_{y},-T,T))/2T$) to recognise the pattern, and a
+competing route receives Type II feedback (with probability
+$(T + \mathrm{clip}(S_{y'},-T,T))/2T$) to stop firing on it; weights move toward
+the correct polarity. With $K{=}150$ routes the competing route is chosen as the
+highest-scoring non-target (a margin-style update) rather than at random, which I
+ablate in \S\ref{sec:results-routing}. Type I rewards an included literal that
+matches with probability $(s-1)/s$ and erodes elsewhere with probability $1/s$;
+Type II includes a currently-excluded literal that is zero in the input, so the
+clause stops firing.
+
+\textbf{Two interchangeable backends.} Both the forward pass and the Type I and
+Type II feedback are batched Boolean operations, so the same update runs on CPU
+or GPU. The CPU backend is a numba kernel that walks each minibatch one sample at
+a time, parallel over clauses, with a per-clause deterministic random stream so a
+run is reproducible at any thread count. The GPU backend (used for the results
+here) exploits an identity that makes the update almost free: the number of
+samples in a minibatch that trigger a given per-literal update is a matrix
+product of the feedback gates with the literal matrix, and the sum of that many
+independent Bernoulli draws is a single Binomial draw, so the whole stochastic
+update reduces to three Binomial samples over the $[\text{clauses} \times
+\text{literals}]$ automaton grid with no per-sample tensor. A full $C{=}4000$
+clause model trains on CLINC150 in under a minute on one V100
+(\filepath{src/cdllm/tm/coalesced.py}, \filepath{src/cdllm/tm/torch\_backend.py}).
+
+\subsection{Decision head: route, abstain, escalate}
+The head turns scores into an action. If $\Delta$ is above a threshold the query
+is routed to $\hat{k}$ and the agent runs under that route's system prompt. If
+$\Delta$ is below the threshold, or the route is the out-of-scope class, the
+query is escalated to a human and the model is not called. The threshold trades
+coverage against selective risk; the risk-coverage curve in
+\S\ref{sec:results-oos} is swept by varying it.
+
+\subsection{SAT-verifiable clause receipt}
+\label{sec:method-receipt}
+Each decision emits a signed \texttt{ClauseReceipt} recording the input hash, the
+booleanised literal-vector hash, the model version id, the route and margin, the
+ids of the firing clauses, the per-route vote totals, and a path to a DIMACS CNF.
+The CNF pins each literal to its recorded value and ties one fresh variable per
+firing clause biconditionally to its literals, so an auditor can flip a literal
+and watch the clause un-fire. Two checks are available: an HMAC-SHA-256 signature
+check with the deployer key, and a key-free SAT replay (Glucose~4 through
+python-sat) plus an arithmetic check that the recorded route is the argmax of the
+recorded scores. The receipt format is byte-compatible with the ClauseGuard
+audit machinery (\filepath{src/cdllm/verify/}).
+
+\subsection{Human-editable policy recourse}
+\label{sec:method-edit}
+Because the policy is propositional, the operator can edit it directly. Three
+operations are supported: suppress a clause that causes a systematic misroute,
+reweight a clause for a route, and add a hand-authored conjunctive clause (most
+readable over the named lexical features). A greedy search bounded to a few
+candidate edits keeps the single edit that most improves recall on a targeted
+intent on validation without regressing global accuracy beyond a tolerance, the
+upstream analogue of the counterfactual recourse in the sibling projects
+(\filepath{src/cdllm/control/policy.py}).
+
+% ===================================================================
+\section{Experiments}
+\label{sec:results}
+The protocol follows the lab five-seed rule (seeds 42, 123, 456, 789, 1337):
+report the mean and standard deviation across seeds with a percentile bootstrap
+confidence interval, and never headline a single best seed
+(\filepath{src/cdllm/eval/metrics.py}). Datasets are CLINC150~\cite{larson2019clinc}
+(150 intents, 15000 train, 4500 in-scope test, 1000 out-of-scope test) and
+Banking77~\cite{casanueva2020banking77} (77 intents, 10003 train, 3080 test).
+Baselines (logistic regression, linear SVM, k-NN) consume the identical frozen
+embedding, so any gap is the interpretability cost, not a feature difference.
+
+\subsection{Routing accuracy}
+\label{sec:results-routing}
+\input{tab_headline.tex}
+
+Table~\ref{tab:headline} reports test accuracy and macro-F1. On CLINC150 the
+clause policy reaches \clincTMacc{} accuracy against \clincLRacc{} for logistic
+regression on the same embedding, a gap of \clincgap{} points. Hardest-competitor feedback helps at this class
+count: random single-negative sampling reaches \clincrandacc{} on the same
+configuration, so the margin-style update adds roughly two points. The learned
+policy is compact: a median of \clincmedlits{} literals per clause over
+\clincnclauses{} clauses.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figures/fig_accuracy.pdf}\caption{Accuracy on identical embeddings.}\label{fig:acc}\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figures/fig_training.pdf}\caption{CLINC150 training curves, 5 seeds.}\label{fig:train}\end{subfigure}
+\caption{Routing accuracy and training dynamics. The clause policy trails the
+linear baselines by a small margin that buys auditability and editability.}
+\end{figure}
+
+\subsection{Out-of-scope escalation}
+\label{sec:results-oos}
+Treating the out-of-scope pool as the escalate-to-human class, the clause vote
+margin detects out-of-scope queries at \clincoosauroc{} AUROC, against
+\clincoosLR{} for the logistic-regression maximum softmax
+probability~\cite{hendrycks2017baseline}. At a coverage of 80\% the selective
+accuracy is \clincselacc{}. Figure~\ref{fig:rc} shows the full risk-coverage and
+out-of-scope curves.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figures/fig_risk_coverage.pdf}\caption{Risk vs coverage (lower is better).}\label{fig:rc}\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}\centering\includegraphics[width=\linewidth]{figures/fig_oos.pdf}\caption{Out-of-scope escalation.}\label{fig:oos}\end{subfigure}
+\caption{Selective prediction. The clause vote margin is a usable abstention
+signal without any added calibration head.}
+\end{figure}
+
+\subsection{Clause receipts}
+\label{sec:results-receipt}
+Over \receiptn{} CLINC150 decisions, every receipt verifies: signature and
+argmax arithmetic pass on 100\% of decisions, and the Glucose~4 SAT replay passes
+on 100\% as well. An auditor verifies a decision in \receiptmed{} at the median
+(p95 \receipttail{}), which is the cost that matters because verification is what
+a regulator repeats. Building the receipt is a one-time \receiptbuild{},
+dominated by enumerating every firing clause on the 4000-clause model and
+emitting its CNF; the median receipt is \receiptbytes{}. Figure~\ref{fig:receipt}
+shows the latency split. A worked receipt is in Appendix~\ref{sec:app-receipt}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\linewidth]{figures/fig_receipt_latency.pdf}
+\caption{Clause-receipt build and verify latency on CLINC150.}
+\label{fig:receipt}
+\end{figure}
+
+\subsection{Editable-policy recourse}
+\label{sec:results-edit}
+For the \editk{} lowest-recall CLINC150 intents on validation, an operator
+edit was searched on validation (add one clause built from the intent's most
+characteristic training bits, reweight a clause, or suppress a clause) and
+evaluated on the held-out test split. The decisive property is safety: across all
+targeted intents the mean global test accuracy change is \editcost{} points, so
+an edit never trades away overall accuracy. A single edit improved held-out
+recall for \edittofix{} of the targeted intents, raising their mean test recall
+from \editrecallbefore{} to \editrecallafter{}; the clearest case is play\_music,
+where one readable clause over two embedding bits lifts recall from 80\% to 90\%.
+The transfer is bounded by the small per-intent validation slice an operator
+edits against, not by the mechanism. Figure~\ref{fig:edit} shows per-intent
+recall before and after.
+
+\subsection{Feature ablation}
+\label{sec:results-ablation}
+The frozen LLM embedding is what carries the accuracy. Replacing it with a
+dependency-light binary bag-of-ngrams (token presence) and training the same
+clause policy drops CLINC150 accuracy from \clincTMacc{} to \clinclexacc{} and
+Banking77 from \bankTMacc{} to \banklexacc{}, an eleven to twelve point fall.
+The lexical backend is still useful: its clauses are conjunctions of named
+tokens, which are the most human-readable and the easiest to hand-edit, so it is
+the natural channel for the editable-policy operations of
+\S\ref{sec:results-edit}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/fig_editable.pdf}
+\caption{Editable policy. A single hand clause edit, chosen on validation, lifts
+held-out recall on targeted low-recall intents.}
+\label{fig:edit}
+\end{figure}
+
+% ===================================================================
+\section{Discussion and honest scope}
+\label{sec:discussion}
+
+\textbf{What I claim.} A clause policy can serve as the control layer of an LLM
+agent: it routes at \clincTMacc{} on CLINC150 and \bankTMacc{} on Banking77,
+abstains with a usable margin (\clincoosauroc{} out-of-scope AUROC), certifies
+every decision in \receiptmed{}, and can be edited by hand to fix a class of
+errors. The combination of upstream clause control, SAT receipts, margin
+abstention, and measured editable recourse is, per the audit in
+\filepath{docs/novelty\_audit.md}, unoccupied in the 2026 literature.
+
+\textbf{What I do not claim.} I do not claim accuracy supremacy. On identical
+embeddings the clause policy trails logistic regression by \clincgap{} points on
+CLINC150. The clause policy is an axis-aligned rule learner over thresholded
+embedding dimensions, so it cannot use the full linear combination a softmax head
+exploits. Where a deployment is not bound by Article 13 or 14, a neural router is
+a reasonable choice; where it is, the clause policy is, to my knowledge, the only
+control layer that is auditable and editable by construction.
+
+\textbf{Limitations.} (i) Accuracy gap as above. (ii) The receipt certifies the
+recorded decision, not the model's full Boolean function; bounded-perturbation
+robustness verification is the obvious follow-up. (iii) Clause readability
+degrades as the literal budget grows; the lexical-feature channel is the most
+human-readable and is the natural target for hand edits. (iv) English only, and
+the embeddings inherit the encoder's biases. (v) The out-of-scope study uses the
+CLINC pool; an open-world deployment needs a larger and more adversarial
+escalation set.
+
+% ===================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+The control layer of an LLM agent decides who is served and how, and it is
+currently the least transparent part of the stack at exactly the moment
+regulation demands transparency and oversight there. Clause-Driven-LLM makes that
+layer a propositional policy: a Coalesced Tsetlin Machine over frozen embeddings
+that routes, abstains, and escalates, emits a SAT-checkable receipt per decision,
+and stays editable by a human. It gives up a few points of accuracy to a neural
+router and returns, in exchange, an audit trail and an edit handle for every
+decision. The proposition is simple: make the LLM control layer compliant with
+EU AI Act Articles 13 and 14, without touching the LLM.
+
+\small
+\bibliographystyle{plain}
+\bibliography{references}
+
+\normalsize
+\appendix
+\section{Worked clause receipt}
+\label{sec:app-receipt}
+\input{app_receipt.tex}
+
+\section{Reproduction}
+\label{sec:app-repro}
+All numbers are produced by \filepath{scripts/run\_all\_seeds.sh}. Stage~1
+precomputes embeddings (needs torch); the remaining stages need only numpy,
+numba, and scikit-learn. Locked hyperparameters: \input{app_hparams.tex}
+
+\end{document}

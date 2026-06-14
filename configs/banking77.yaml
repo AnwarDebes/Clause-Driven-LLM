@@ -1,0 +1,17 @@
+# Clause-Driven-LLM configuration for Banking77 (77-intent fine-grained routing).
+dataset: banking77
+featurizer: sbert            # all-MiniLM-L6-v2, frozen
+booleanizer:
+  n_bins: 8                  # presence-encode lexical features with n_bins=2
+tsetlin_machine:
+  n_clauses: 4000
+  T: 4000
+  s: 8.0
+  n_states: 256
+  epochs: 40
+  batch_size: 128
+  neg_sampling: hardest
+  backend: auto             # GPU (torch) if available, else numba CPU
+controller:
+  escalate_threshold: 2.0
+seeds: [42, 123, 456, 789, 1337]

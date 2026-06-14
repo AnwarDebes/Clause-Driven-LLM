@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Clause-Driven-LLM: An Interpretable Tsetlin Machine Control Layer for LLM Agent Routing and Escalation"
+authors:
+  - family-names: Debes
+    given-names: Anwar
+    affiliation: University of Agder
+version: 0.1.0
+date-released: 2026-06-13
+license: MIT
+repository-code: "https://github.com/AnwarDebes/Clause-Driven-LLM"
+keywords:
+  - Tsetlin Machine
+  - interpretable machine learning
+  - LLM routing
+  - neuro-symbolic AI
+  - selective prediction

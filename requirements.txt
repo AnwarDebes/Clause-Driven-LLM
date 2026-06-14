@@ -1,0 +1,18 @@
+# Core (Tsetlin Machine training + audit path)
+numpy>=1.26
+scipy>=1.10
+scikit-learn>=1.2
+numba>=0.58
+tqdm>=4.60
+
+# Frozen-LLM embedding backend (precompute step; needs torch)
+sentence-transformers>=2.2
+
+# Optional: SAT replay of clause receipts
+python-sat>=0.1.8
+
+# Optional: figures
+matplotlib>=3.6
+
+# Optional: tests
+pytest>=8.0

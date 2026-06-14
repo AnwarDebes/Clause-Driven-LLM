@@ -1,0 +1,47 @@
+
+==============================================================================
+QUERY:    i need to move 500 dollars from savings to checking
+ROUTE:    transfer  ->  domain 'banking'  (margin 7009.0)
+FIRED:    496 clauses, e.g. [8, 22, 27, 30, 34, 40]
+LLM:      You can typically perform this transfer through your online banking portal or mobile app by selecting the "Transfer Funds" option. Alternatively, you may visit a local branch where a teller can process the transaction for you.
+RECEIPT:  model=cdllm-tm-v0.1.0@6502efd08262 route=transfer margin=7009.0 sig=1733a0ca13476f25...
+
+==============================================================================
+QUERY:    what's the status of my flight to oslo tomorrow
+ROUTE:    flight_status  ->  domain 'travel'  (margin 3591.0)
+FIRED:    444 clauses, e.g. [15, 26, 37, 51, 62, 75]
+LLM:      I do not have access to your personal booking details or real-time flight data. Please provide your flight number or confirmation code so I can look up the current status for you.
+RECEIPT:  model=cdllm-tm-v0.1.0@6502efd08262 route=flight_status margin=3591.0 sig=3c2327940063c46b...
+
+==============================================================================
+QUERY:    how do i say good morning in japanese
+ROUTE:    translate  ->  domain 'language'  (margin 6760.0)
+FIRED:    417 clauses, e.g. [12, 21, 22, 44, 63, 71]
+LLM:      To say "Good morning" in Japanese, the phrase you use depends on the level of politeness required:
+
+**1. Standard/Polite (Most common):**
+> **おはようございます**
+> *(Ohayō gozaimasu)*
+*   **Usage:** Use this with teachers, bosses, strangers, or people older than you. It is the standard way to be polite.
+
+**2. Casual:**
+> **おはよう**
+> *(Ohayō)*
+*   **Usage:** Use this only with friends, family members, or people younger than you.
+
+***
+
+**Note on Target Language:** Japanese
+RECEIPT:  model=cdllm-tm-v0.1.0@6502efd08262 route=translate margin=6760.0 sig=70d65e1d5f4ea38f...
+
+==============================================================================
+QUERY:    set a timer for twelve minutes
+ROUTE:    timer  ->  domain 'utilities'  (margin 7898.0)
+FIRED:    472 clauses, e.g. [1, 7, 8, 13, 16, 18]
+LLM:      Timer set for 12 minutes.
+RECEIPT:  model=cdllm-tm-v0.1.0@6502efd08262 route=timer margin=7898.0 sig=f3735ddb5b5f5dc8...
+
+==============================================================================
+QUERY:    what is the airspeed velocity of an unladen swallow
+DECISION: escalate to human (margin 584.0 below threshold 1500.0)
+RECEIPT:  model=cdllm-tm-v0.1.0@6502efd08262 route=escalate_to_human margin=584.0 sig=b6cc53a968ffb334...

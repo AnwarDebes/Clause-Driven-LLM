@@ -1,0 +1,197 @@
+{
+  "summary": {
+    "dataset": "clinc150",
+    "featurizer": "sbert",
+    "seed": 42,
+    "k_targets": 15,
+    "max_edits": 1,
+    "edit_to_fix_rate": 0.2,
+    "mean_test_recall_before": 0.8600000000000001,
+    "mean_test_recall_after": 0.8711111111111112,
+    "global_test_acc_before": 0.944,
+    "mean_global_test_acc_after": 0.9439851851851851
+  },
+  "rows": [
+    {
+      "class": 21,
+      "intent": "change_ai_name",
+      "val_recall_before": 0.65,
+      "val_recall_after": 0.8,
+      "test_recall_before": 0.6,
+      "test_recall_after": 0.6,
+      "edits": [
+        "add clause (emb[191] >= 0.0273 AND emb[311] >= 0.0385) -> class 21 weight 612"
+      ],
+      "global_test_acc_after": 0.944,
+      "improved_on_test": false
+    },
+    {
+      "class": 149,
+      "intent": "yes",
+      "val_recall_before": 0.7,
+      "val_recall_after": 0.7,
+      "test_recall_before": 0.9,
+      "test_recall_after": 0.9,
+      "edits": [],
+      "global_test_acc_after": 0.944,
+      "improved_on_test": false
+    },
+    {
+      "class": 101,
+      "intent": "restaurant_reservation",
+      "val_recall_before": 0.7,
+      "val_recall_after": 0.75,
+      "test_recall_before": 0.9333333333333333,
+      "test_recall_after": 0.9333333333333333,
+      "edits": [
+        "add clause (emb[132] >= 0.0736 AND emb[132] >= 0.0455) -> class 101 weight 370"
+      ],
+      "global_test_acc_after": 0.944,
+      "improved_on_test": false
+    },
+    {
+      "class": 111,
+      "intent": "shopping_list",
+      "val_recall_before": 0.75,
+      "val_recall_after": 0.8,
+      "test_recall_before": 0.7,
+      "test_recall_after": 0.7333333333333333,
+      "edits": [
+        "set weight of clause 1204 for class 111 to 374"
+      ],
+      "global_test_acc_after": 0.9442222222222222,
+      "improved_on_test": true
+    },
+    {
+      "class": 94,
+      "intent": "reminder",
+      "val_recall_before": 0.75,
+      "val_recall_after": 0.75,
+      "test_recall_before": 0.9666666666666667,
+      "test_recall_after": 0.9666666666666667,
+      "edits": [],
+      "global_test_acc_after": 0.944,
+      "improved_on_test": false
+    },
+    {
+      "class": 20,
+      "intent": "change_accent",
+      "val_recall_before": 0.8,
+      "val_recall_after": 0.8,
+      "test_recall_before": 1.0,
+      "test_recall_after": 1.0,
+      "edits": [],
+      "global_test_acc_after": 0.944,
+      "improved_on_test": false
+    },
+    {
+      "class": 24,
+      "intent": "change_user_name",
+      "val_recall_before": 0.8,
+      "val_recall_after": 0.8,
+      "test_recall_before": 0.6666666666666666,
+      "test_recall_after": 0.6666666666666666,
+      "edits": [],
+      "global_test_acc_after": 0.944,
+      "improved_on_test": false
+    },
+    {
+      "class": 31,
+      "intent": "current_location",
+      "val_recall_before": 0.8,
+      "val_recall_after": 0.85,
+      "test_recall_before": 1.0,
+      "test_recall_after": 1.0,
+      "edits": [
+        "set weight of clause 2202 for class 31 to 367"
+      ],
+      "global_test_acc_after": 0.944,
+      "improved_on_test": false
+    },
+    {
+      "class": 80,
+      "intent": "order",
+      "val_recall_before": 0.8,
+      "val_recall_after": 0.85,
+      "test_recall_before": 0.7,
+      "test_recall_after": 0.7333333333333333,
+      "edits": [
+        "add clause (emb[211] >= 0.0762 AND emb[342] >= 0.0409) -> class 80 weight 314"
+      ],
+      "global_test_acc_after": 0.9435555555555556,
+      "improved_on_test": true
+    },
+    {
+      "class": 137,
+      "intent": "user_name",
+      "val_recall_before": 0.8,
+      "val_recall_after": 0.8,
+      "test_recall_before": 0.8333333333333334,
+      "test_recall_after": 0.8333333333333334,
+      "edits": [],
+      "global_test_acc_after": 0.944,
+      "improved_on_test": false
+    },
+    {
+      "class": 119,
+      "intent": "text",
+      "val_recall_before": 0.85,
+      "val_recall_after": 0.85,
+      "test_recall_before": 0.9,
+      "test_recall_after": 0.9,
+      "edits": [],
+      "global_test_acc_after": 0.944,
+      "improved_on_test": false
+    },
+    {
+      "class": 86,
+      "intent": "play_music",
+      "val_recall_before": 0.85,
+      "val_recall_after": 0.95,
+      "test_recall_before": 0.8,
+      "test_recall_after": 0.9,
+      "edits": [
+        "add clause (emb[271] >= 0.0338 AND emb[271] >= 0.0616) -> class 86 weight 362"
+      ],
+      "global_test_acc_after": 0.9444444444444444,
+      "improved_on_test": true
+    },
+    {
+      "class": 90,
+      "intent": "pto_request_status",
+      "val_recall_before": 0.85,
+      "val_recall_after": 0.9,
+      "test_recall_before": 0.9,
+      "test_recall_after": 0.9,
+      "edits": [
+        "add clause (emb[34] >= 0.0391 AND emb[146] >= 0.0509) -> class 90 weight 564"
+      ],
+      "global_test_acc_after": 0.9437777777777778,
+      "improved_on_test": false
+    },
+    {
+      "class": 16,
+      "intent": "cancel_reservation",
+      "val_recall_before": 0.85,
+      "val_recall_after": 0.9,
+      "test_recall_before": 1.0,
+      "test_recall_after": 1.0,
+      "edits": [
+        "add clause (emb[288] >= 0.0766 AND emb[288] >= 0.0533) -> class 16 weight 560"
+      ],
+      "global_test_acc_after": 0.9437777777777778,
+      "improved_on_test": false
+    },
+    {
+      "class": 63,
+      "intent": "last_maintenance",
+      "val_recall_before": 0.85,
+      "val_recall_after": 0.85,
+      "test_recall_before": 1.0,
+      "test_recall_after": 1.0,
+      "edits": [],
+      "global_test_acc_after": 0.944,
+      "improved_on_test": false
+    }
+  ]
+}

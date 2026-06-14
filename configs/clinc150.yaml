@@ -1,0 +1,17 @@
+# Clause-Driven-LLM configuration for CLINC150 (150-intent routing + OOS escalation).
+dataset: clinc150
+featurizer: sbert            # all-MiniLM-L6-v2, frozen
+booleanizer:
+  n_bins: 8                  # quantile thermometer thresholds per embedding dimension
+tsetlin_machine:
+  n_clauses: 4000            # shared clause pool across all 150 routes
+  T: 4000                    # vote threshold (clip)
+  s: 8.0                     # clause specificity
+  n_states: 256             # Tsetlin automaton states per literal
+  epochs: 40
+  batch_size: 128
+  neg_sampling: hardest
+  backend: auto             # GPU (torch) if available, else numba CPU
+controller:
+  escalate_threshold: 2.0    # vote-margin below which the query escalates to a human
+seeds: [42, 123, 456, 789, 1337]

@@ -1,0 +1,20 @@
+\begin{table}[H]
+\centering
+\caption{Routing accuracy, macro-F1, and out-of-scope AUROC (percent). TM is the mean $\pm$ std over five seeds; baselines use the identical frozen embedding (seed 42). Out-of-scope AUROC is defined for CLINC150 only.}
+\label{tab:headline}
+\begin{tabular}{llrrr}
+\toprule
+Method & Dataset & Accuracy & Macro-F1 & OOS AUROC \\
+\midrule
+\textbf{TM (ours)} & CLINC150 & 94.17\,$\pm$\,0.17 & 94.14\,$\pm$\,0.17 & 93.97\,$\pm$\,0.18 \\
+Logistic regression & CLINC150 & 95.64 & 95.64 & 96.25 \\
+Linear SVM & CLINC150 & 95.27 & 95.24 & -- \\
+k-NN & CLINC150 & 89.91 & 89.80 & -- \\
+\midrule
+\textbf{TM (ours)} & Banking77 & 92.15\,$\pm$\,0.15 & 92.11\,$\pm$\,0.15 & -- \\
+Logistic regression & Banking77 & 92.79 & 92.77 & -- \\
+Linear SVM & Banking77 & 92.73 & 92.70 & -- \\
+k-NN & Banking77 & 91.07 & 91.05 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

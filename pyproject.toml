@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clause-driven-llm"
+version = "0.1.0"
+description = "An interpretable Tsetlin Machine control layer that routes, abstains, and stays auditable for LLM agents"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Anwar Debes", email = "148064413+AnwarDebes@users.noreply.github.com" }]
+keywords = [
+    "tsetlin-machine",
+    "interpretable-machine-learning",
+    "llm-routing",
+    "neuro-symbolic",
+    "selective-prediction",
+    "ai-governance",
+    "propositional-logic",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.10",
+    "scikit-learn>=1.2",
+    "numba>=0.58",
+    "tqdm>=4.60",
+]
+
+[project.optional-dependencies]
+embed = ["sentence-transformers>=2.2", "torch>=2.0"]
+sat = ["python-sat>=0.1.8"]
+plots = ["matplotlib>=3.6"]
+dev = ["pytest>=8.0", "pytest-cov>=4.1"]
+
+[project.urls]
+Repository = "https://github.com/AnwarDebes/Clause-Driven-LLM"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = "test_*.py"
+addopts = "-ra -q"
+
+# Install:
+#   pip install -e .                 # core (numpy, numba, sklearn)
+#   pip install -e ".[embed]"        # add the sentence-transformer feature backend
+#   pip install -e ".[sat,plots,dev]"
+# Embeddings are precomputed with the [embed] extra (needs torch); the Tsetlin
+# Machine training and the audit path run on the core install alone.

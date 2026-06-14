@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" font-family="'DejaVu Sans','Segoe UI',Helvetica,Arial,sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0c2027"/>
+      <stop offset="0.55" stop-color="#0b3b3b"/>
+      <stop offset="1" stop-color="#10302a"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0b6e6e"/>
+      <stop offset="1" stop-color="#14a3a3"/>
+    </linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="320" fill="url(#bg)"/>
+
+  <!-- ============ left: the pipeline this project actually runs ============ -->
+  <!-- query pill -->
+  <g filter="url(#sh)">
+    <rect x="28" y="44" width="150" height="30" rx="15" fill="#143a3a" stroke="#2a6f6f" stroke-width="1.2"/>
+  </g>
+  <text x="103" y="64" fill="#cfeaea" font-size="13" text-anchor="middle">"freeze my card"</text>
+
+  <!-- frozen embedding -> bits -->
+  <g opacity="0.85" fill="#9fe7e7" font-family="monospace" font-size="12.5">
+    <text x="40" y="112">emb[217] &#8805; &#964;</text>
+    <text x="40" y="132">emb[12]  &#8805; &#964;</text>
+    <text x="40" y="152">&#172; emb[88] &#8805; &#964;</text>
+  </g>
+  <text x="44" y="180" fill="#6fc3c3" font-size="11" font-style="italic">frozen LLM embedding, booleanised</text>
+
+  <!-- clauses -->
+  <g filter="url(#sh)">
+    <rect x="232" y="92" width="120" height="26" rx="6" fill="#0e4f4f" stroke="#14a3a3" stroke-width="1.3"/>
+    <rect x="232" y="126" width="120" height="26" rx="6" fill="#0e4f4f" stroke="#14a3a3" stroke-width="1.3"/>
+    <rect x="232" y="160" width="120" height="26" rx="6" fill="#0e4f4f" stroke="#14a3a3" stroke-width="1.3"/>
+  </g>
+  <g fill="#bff0f0" font-size="12" font-family="monospace">
+    <text x="244" y="109">x217 &#8743; &#172;x88</text>
+    <text x="244" y="143">x12 &#8743; x40</text>
+    <text x="244" y="177">&#172;x5 &#8743; x217</text>
+  </g>
+  <text x="292" y="206" fill="#7fdada" font-size="11" text-anchor="middle" font-style="italic">4000 learned clauses</text>
+
+  <!-- vote hub -->
+  <g filter="url(#sh)">
+    <circle cx="452" cy="139" r="46" fill="url(#teal)" stroke="#bff0f0" stroke-width="1.5"/>
+  </g>
+  <text x="452" y="134" fill="#ffffff" font-size="14" text-anchor="middle" font-weight="700">Tsetlin</text>
+  <text x="452" y="152" fill="#eafafa" font-size="12" text-anchor="middle">vote</text>
+
+  <g stroke="#1aa0a0" stroke-width="2" opacity="0.8" fill="none">
+    <path d="M352 105 C 392 116, 400 130, 408 134"/>
+    <path d="M352 139 L 406 139"/>
+    <path d="M352 173 C 392 162, 400 148, 408 144"/>
+  </g>
+
+  <!-- routes + escalate -->
+  <g stroke="#d4762a" stroke-width="2.2" fill="none" opacity="0.92">
+    <path d="M498 122 C 540 108, 560 100, 596 96"/>
+    <path d="M500 145 C 540 158, 560 170, 596 178"/>
+  </g>
+  <g filter="url(#sh)">
+    <rect x="596" y="82" width="166" height="28" rx="14" fill="#143a3a" stroke="#d4762a" stroke-width="1.3"/>
+    <rect x="596" y="164" width="166" height="28" rx="14" fill="#3a2718" stroke="#e08a3c" stroke-width="1.5" stroke-dasharray="5 4"/>
+  </g>
+  <text x="679" y="101" text-anchor="middle" fill="#f3d8be" font-size="13">route: freeze_account</text>
+  <text x="679" y="183" text-anchor="middle" fill="#f0b483" font-size="13" font-style="italic">low margin: escalate to human</text>
+
+  <!-- receipt seal -->
+  <g transform="translate(792,96)" filter="url(#sh)">
+    <rect x="0" y="0" width="40" height="50" rx="4" fill="#0e4f4f" stroke="#14a3a3" stroke-width="1.3"/>
+    <line x1="7" y1="12" x2="33" y2="12" stroke="#7fdada" stroke-width="2"/>
+    <line x1="7" y1="20" x2="33" y2="20" stroke="#7fdada" stroke-width="2"/>
+    <line x1="7" y1="28" x2="26" y2="28" stroke="#7fdada" stroke-width="2"/>
+    <circle cx="30" cy="39" r="7.5" fill="none" stroke="#d4762a" stroke-width="2"/>
+    <path d="M26 39 l3 3 l6 -7" fill="none" stroke="#d4762a" stroke-width="2"/>
+  </g>
+  <text x="812" y="164" text-anchor="middle" fill="#7fdada" font-size="10.5" font-style="italic">SAT receipt</text>
+
+  <!-- ============ right: title ============ -->
+  <text x="884" y="92" fill="#ffffff" font-size="40" font-weight="800">Clause</text>
+  <text x="884" y="136" fill="#14a3a3" font-size="40" font-weight="800">Driven</text>
+  <text x="884" y="180" fill="#d4762a" font-size="40" font-weight="800">LLM</text>
+  <rect x="886" y="194" width="232" height="3" rx="1.5" fill="#14a3a3" opacity="0.85"/>
+  <text x="886" y="220" fill="#cfeaea" font-size="14.5">an interpretable Tsetlin Machine control</text>
+  <text x="886" y="240" fill="#cfeaea" font-size="14.5">layer that routes, abstains, and audits</text>
+
+  <!-- ============ bottom: real headline numbers ============ -->
+  <g>
+    <rect x="28" y="262" width="276" height="42" rx="8" fill="#0e4f4f" stroke="#1aa0a0" stroke-width="1"/>
+    <rect x="316" y="262" width="276" height="42" rx="8" fill="#0e4f4f" stroke="#1aa0a0" stroke-width="1"/>
+    <rect x="604" y="262" width="276" height="42" rx="8" fill="#0e4f4f" stroke="#1aa0a0" stroke-width="1"/>
+    <rect x="892" y="262" width="280" height="42" rx="8" fill="#0e4f4f" stroke="#1aa0a0" stroke-width="1"/>
+  </g>
+  <g font-weight="800" fill="#14a3a3" font-size="20">
+    <text x="46" y="290">94.2%</text>
+    <text x="334" y="290">94.0%</text>
+    <text x="622" y="290">5.6 ms</text>
+    <text x="910" y="290">100%</text>
+  </g>
+  <g fill="#bfe0e0" font-size="12">
+    <text x="120" y="283">CLINC-150</text>
+    <text x="120" y="297">intent routing</text>
+    <text x="408" y="283">out-of-scope</text>
+    <text x="408" y="297">escalation AUROC</text>
+    <text x="700" y="283">receipt verified</text>
+    <text x="700" y="297">(signature + SAT)</text>
+    <text x="978" y="283">of decisions</text>
+    <text x="978" y="297">carry a receipt</text>
+  </g>
+</svg>

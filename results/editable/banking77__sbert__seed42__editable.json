@@ -1,0 +1,187 @@
+{
+  "summary": {
+    "dataset": "banking77",
+    "featurizer": "sbert",
+    "seed": 42,
+    "k_targets": 15,
+    "max_edits": 1,
+    "edit_to_fix_rate": 0.13333333333333333,
+    "mean_test_recall_before": 0.8550000000000001,
+    "mean_test_recall_after": 0.8616666666666668,
+    "global_test_acc_before": 0.9191558441558442,
+    "mean_global_test_acc_after": 0.919177489177489
+  },
+  "rows": [
+    {
+      "class": 42,
+      "intent": "lost_or_stolen_card",
+      "val_recall_before": 0.5833333333333334,
+      "val_recall_after": 0.5833333333333334,
+      "test_recall_before": 0.925,
+      "test_recall_after": 0.925,
+      "edits": [],
+      "global_test_acc_after": 0.9191558441558442,
+      "improved_on_test": false
+    },
+    {
+      "class": 62,
+      "intent": "topping_up_by_card",
+      "val_recall_before": 0.7333333333333333,
+      "val_recall_after": 0.8,
+      "test_recall_before": 0.75,
+      "test_recall_after": 0.8,
+      "edits": [
+        "add clause (emb[67] >= 0.0237 AND emb[67] >= 0.0050) -> class 62 weight 320"
+      ],
+      "global_test_acc_after": 0.9194805194805195,
+      "improved_on_test": true
+    },
+    {
+      "class": 49,
+      "intent": "pending_transfer",
+      "val_recall_before": 0.7727272727272727,
+      "val_recall_after": 0.7727272727272727,
+      "test_recall_before": 0.75,
+      "test_recall_after": 0.75,
+      "edits": [],
+      "global_test_acc_after": 0.9191558441558442,
+      "improved_on_test": false
+    },
+    {
+      "class": 11,
+      "intent": "card_acceptance",
+      "val_recall_before": 0.7777777777777778,
+      "val_recall_after": 0.7777777777777778,
+      "test_recall_before": 0.925,
+      "test_recall_after": 0.925,
+      "edits": [],
+      "global_test_acc_after": 0.9191558441558442,
+      "improved_on_test": false
+    },
+    {
+      "class": 21,
+      "intent": "cash_withdrawal_not_recognised",
+      "val_recall_before": 0.7916666666666666,
+      "val_recall_after": 0.8333333333333334,
+      "test_recall_before": 0.95,
+      "test_recall_after": 0.95,
+      "edits": [
+        "add clause (emb[65] >= 0.0300 AND emb[56] >= 0.0816) -> class 21 weight 390"
+      ],
+      "global_test_acc_after": 0.9188311688311688,
+      "improved_on_test": false
+    },
+    {
+      "class": 17,
+      "intent": "card_payment_not_recognised",
+      "val_recall_before": 0.8,
+      "val_recall_after": 0.88,
+      "test_recall_before": 0.725,
+      "test_recall_after": 0.775,
+      "edits": [
+        "add clause (emb[1] >= 0.0093 AND emb[304] >= 0.0335) -> class 17 weight 776"
+      ],
+      "global_test_acc_after": 0.9194805194805195,
+      "improved_on_test": true
+    },
+    {
+      "class": 66,
+      "intent": "transfer_not_received_by_recipient",
+      "val_recall_before": 0.8076923076923077,
+      "val_recall_after": 0.8076923076923077,
+      "test_recall_before": 0.825,
+      "test_recall_after": 0.825,
+      "edits": [],
+      "global_test_acc_after": 0.9191558441558442,
+      "improved_on_test": false
+    },
+    {
+      "class": 6,
+      "intent": "balance_not_updated_after_bank_transfer",
+      "val_recall_before": 0.8076923076923077,
+      "val_recall_after": 0.8076923076923077,
+      "test_recall_before": 0.75,
+      "test_recall_after": 0.75,
+      "edits": [],
+      "global_test_acc_after": 0.9191558441558442,
+      "improved_on_test": false
+    },
+    {
+      "class": 61,
+      "intent": "top_up_reverted",
+      "val_recall_before": 0.8181818181818182,
+      "val_recall_after": 0.8181818181818182,
+      "test_recall_before": 0.9,
+      "test_recall_after": 0.9,
+      "edits": [],
+      "global_test_acc_after": 0.9191558441558442,
+      "improved_on_test": false
+    },
+    {
+      "class": 50,
+      "intent": "pin_blocked",
+      "val_recall_before": 0.8235294117647058,
+      "val_recall_after": 0.8235294117647058,
+      "test_recall_before": 0.85,
+      "test_recall_after": 0.85,
+      "edits": [],
+      "global_test_acc_after": 0.9191558441558442,
+      "improved_on_test": false
+    },
+    {
+      "class": 44,
+      "intent": "order_physical_card",
+      "val_recall_before": 0.8333333333333334,
+      "val_recall_after": 0.8333333333333334,
+      "test_recall_before": 0.9,
+      "test_recall_after": 0.9,
+      "edits": [],
+      "global_test_acc_after": 0.9191558441558442,
+      "improved_on_test": false
+    },
+    {
+      "class": 67,
+      "intent": "transfer_timing",
+      "val_recall_before": 0.8421052631578947,
+      "val_recall_after": 0.8421052631578947,
+      "test_recall_before": 0.9,
+      "test_recall_after": 0.9,
+      "edits": [],
+      "global_test_acc_after": 0.9191558441558442,
+      "improved_on_test": false
+    },
+    {
+      "class": 54,
+      "intent": "supported_cards_and_currencies",
+      "val_recall_before": 0.8421052631578947,
+      "val_recall_after": 0.8421052631578947,
+      "test_recall_before": 0.925,
+      "test_recall_after": 0.925,
+      "edits": [],
+      "global_test_acc_after": 0.9191558441558442,
+      "improved_on_test": false
+    },
+    {
+      "class": 23,
+      "intent": "compromised_card",
+      "val_recall_before": 0.8461538461538461,
+      "val_recall_after": 0.8461538461538461,
+      "test_recall_before": 0.825,
+      "test_recall_after": 0.825,
+      "edits": [],
+      "global_test_acc_after": 0.9191558441558442,
+      "improved_on_test": false
+    },
+    {
+      "class": 64,
+      "intent": "transfer_fee_charged",
+      "val_recall_before": 0.8461538461538461,
+      "val_recall_after": 0.8461538461538461,
+      "test_recall_before": 0.925,
+      "test_recall_after": 0.925,
+      "edits": [],
+      "global_test_acc_after": 0.9191558441558442,
+      "improved_on_test": false
+    }
+  ]
+}

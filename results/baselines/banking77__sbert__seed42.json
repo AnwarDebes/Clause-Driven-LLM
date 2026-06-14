@@ -1,0 +1,22 @@
+{
+  "dataset": "banking77",
+  "featurizer": "sbert",
+  "seed": 42,
+  "models": {
+    "logreg": {
+      "test_accuracy": 0.9279220779220779,
+      "test_macro_f1": 0.927684284494322,
+      "train_seconds": 6.104743003845215
+    },
+    "linear_svm": {
+      "test_accuracy": 0.9272727272727272,
+      "test_macro_f1": 0.9269709600147885,
+      "train_seconds": 4.826348543167114
+    },
+    "knn": {
+      "test_accuracy": 0.9107142857142857,
+      "test_macro_f1": 0.9104605975851077,
+      "train_seconds": 0.22201991081237793
+    }
+  }
+}
