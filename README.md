@@ -12,7 +12,11 @@
 [![tests](https://img.shields.io/badge/tests-30%20passing-2a9d8f.svg)](tests)
 [![paper](https://img.shields.io/badge/paper-report.pdf-b31b1b.svg)](paper/report.pdf)
 
+▶ See this project in the film *Show Its Work*: https://youtu.be/pefnyZ-oCcM?t=1117
+
 </div>
+
+Clause-Driven-LLM is the routing and escalation layer of an LLM agent, built as a Tsetlin Machine instead of a neural classifier. It reads the frozen embedding of each query, picks the expert or tool with a vote over readable AND-rules, hands low-margin queries to a person before the LLM answers, and signs a receipt for each decision that a SAT solver can replay. On CLINC150 it routes 94.2% of queries correctly, 1.5 points behind logistic regression on the same embeddings (`paper/numbers.tex`). It is a research prototype (v0.1.0) with a report in [`paper/report.pdf`](paper/report.pdf).
 
 ---
 
@@ -37,11 +41,11 @@ A Tsetlin Machine learns propositional logic: each clause is a plain AND of cond
 2. **Editable.** The operator can suppress a clause, reweight it, or add a hand-written rule, and measure the effect.
 3. **Cheap.** Inference is integer vote-counting over bits.
 
-This is the upstream counterpart to two sibling projects: ClauseGuard (which audits an LLM's output after the fact) and graphtm-cbr (counterfactual recourse over molecular graphs). Here the clauses act *before* the model, on the control decision itself.
+This is the upstream counterpart to two sibling projects: [ClauseGuard](https://github.com/AnwarDebes/clauseguard) (which audits an LLM's output after the fact) and [graphtm-cbr](https://github.com/AnwarDebes/graphtm-cbr) (counterfactual recourse over molecular graphs). Here the clauses act *before* the model, on the control decision itself.
 
 ## Results in brief
 
-On identical frozen `all-MiniLM-L6-v2` embeddings, five seeds, mean over seeds:
+On identical frozen `all-MiniLM-L6-v2` embeddings. Clause-policy numbers are the mean over five seeds (`results/tables/headline.json`), the baselines are one run with seed 42 (`results/baselines/`), and the receipt numbers cover 200 receipts (`results/receipts/clinc150__sbert__seed42__receipts.json`). The paper macros are in `paper/numbers.tex`.
 
 | Metric | Clause policy (ours) | Logistic regression | Notes |
 |---|---|---|---|
@@ -50,21 +54,25 @@ On identical frozen `all-MiniLM-L6-v2` embeddings, five seeds, mean over seeds:
 | CLINC150 out-of-scope AUROC (escalate) | **94.0%** (vote margin) | 96.2% (max softmax) | no extra calibration head |
 | Selective accuracy at 80% coverage | **99.3%** | -- | abstain on the low-margin 20% |
 | Receipt verification latency (median) | **5.6 ms** | -- | 100% verify (signature + Glucose 4 SAT) |
-| Clauses / median literals per clause | 4000 / 7 | -- | a compact, readable policy |
+| Clauses / median literals per clause | 4000 / 7 | -- | CLINC150; a compact, readable policy |
 
 The honest framing: the clause policy trails a neural router by one to two points of accuracy and returns, in exchange, an audit trail and an edit handle for every decision. The frozen LLM embedding matters: a lexical (token-presence) backend reaches only 82.8% on CLINC150. Full locked numbers, confidence intervals, and figures are in [`paper/report.pdf`](paper/report.pdf).
 
 ## Install
 
 ```bash
-pip install -e .            # core: numpy, numba, scikit-learn
+git clone https://github.com/AnwarDebes/Clause-Driven-LLM
+cd Clause-Driven-LLM
+pip install -e .            # core: numpy, scipy, numba, scikit-learn, tqdm
 pip install -e ".[embed]"   # add the sentence-transformer backend (needs torch)
 pip install -e ".[sat,plots,dev]"
 ```
 
-The Tsetlin Machine training and the audit path run on the core install. The embedding precompute step needs the `embed` extra; the SAT replay of receipts needs the `sat` extra (python-sat).
+The Tsetlin Machine training and the audit path run on the core install. The embedding precompute step needs the `embed` extra; the SAT replay of receipts needs the `sat` extra (python-sat). Training uses torch on a GPU when one is available and falls back to the numba CPU kernel otherwise.
 
 ## Quickstart
+
+Needs the `embed` extra for the MiniLM encoder, and the `sat` extra if you want the receipt's DIMACS file written to `results/receipts/`.
 
 ```python
 import numpy as np
@@ -87,16 +95,19 @@ print(decision.receipt.signature[:16])      # signed, SAT-checkable
 ## Reproduce the paper
 
 ```bash
-python scripts/download_data.py                       # CLINC150 + Banking77
-bash scripts/run_all_seeds.sh                         # embeddings, 5-seed training, baselines, receipts, editing
-python scripts/make_paper_inputs.py                   # write the paper number macros
-cd paper && pdflatex report && bibtex report && pdflatex report && pdflatex report
+pip install -e ".[embed,sat,plots,dev]"
+export PY=python PYEMBED=python    # the scripts default to server paths (/opt/conda/bin/python, ~/myenv/bin/python)
+bash scripts/run_all_seeds.sh      # download data, embeddings, 5-seed sweep, ablation, then scripts/finalize.sh
 ```
 
-See the end-to-end demonstration where the clause decision drives a local LLM:
+`scripts/run_all_seeds.sh` downloads CLINC150 and Banking77 (`scripts/download_data.py`), precomputes the embeddings, runs the sweep and the negative-sampling ablation, and then calls `scripts/finalize.sh`, which runs the baselines, receipts and editing evaluation, writes the paper number macros (`scripts/make_paper_inputs.py`), draws the figures, and compiles `paper/report.pdf` with pdflatex and bibtex.
+
+> **Known gap:** the dataset loaders (`src/cdllm/data/`) are not in the repository yet, because the `data/` line in `.gitignore` also matched that folder. Until they are added, `scripts/precompute_embeddings.py`, `scripts/eval_receipts.py` and `tests/test_data.py` stop with `ModuleNotFoundError: No module named 'cdllm.data'`. The Quickstart above does not need them.
+
+See the end-to-end demonstration where the clause decision drives a local LLM. It loads the trained run from `results/runs/clinc150__sbert__seed42/` (written by the sweep) and talks to an Ollama server on `localhost:11434` (default model `gemma4:12b`); without Ollama, or with `--no-llm`, it routes only:
 
 ```bash
-~/myenv/bin/python scripts/demo_llm_in_loop.py        # routes queries, escalates OOS, prints receipts
+python scripts/demo_llm_in_loop.py --escalate-threshold 1500   # routes queries, escalates OOS, prints receipts
 ```
 
 The clause policy picks the route, the route picks the LLM's system prompt, and a
@@ -123,12 +134,15 @@ src/cdllm/
   control/     the clause-driven controller and the human-editable policy
   verify/      signed, SAT-checkable clause receipts
   eval/        metrics (bootstrap CIs, risk-coverage, OOS) and JSONL logging
-  data/        CLINC150 and Banking77 loaders
+  data/        CLINC150 and Banking77 loaders (not committed yet, see the known gap above)
   llm/         minimal Ollama client for the end-to-end demonstration
+  utils/       file IO and seeding helpers
+configs/       dataset configs (CLINC150, Banking77)
 scripts/       download, precompute, train, baselines, receipts, editing, aggregate, figures, demo
+results/       locked result files (tables, baselines, receipts, editing, ablation)
 tests/         pytest suite (TM learns XOR, receipts sign and verify, policy edits, ...)
 paper/         LaTeX source, bibliography, figures, compiled PDF
-docs/          novelty audit
+docs/          novelty audit and the demo transcript
 ```
 
 ## How it works
