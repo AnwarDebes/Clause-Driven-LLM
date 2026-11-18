@@ -14,6 +14,8 @@
 
 ▶ See this project in the film *Show Its Work*: https://youtu.be/pefnyZ-oCcM?t=1117
 
+▶ Watch it in 44 seconds: https://anwardebes.github.io/shorts/#router
+
 </div>
 
 Clause-Driven-LLM is the routing and escalation layer of an LLM agent, built as a Tsetlin Machine instead of a neural classifier. It reads the frozen embedding of each query, picks the expert or tool with a vote over readable AND-rules, hands low-margin queries to a person before the LLM answers, and signs a receipt for each decision that a SAT solver can replay. On CLINC150 it routes 94.2% of queries correctly, 1.5 points behind logistic regression on the same embeddings (`paper/numbers.tex`). It is a research prototype (v0.1.0) with a report in [`paper/report.pdf`](paper/report.pdf).
